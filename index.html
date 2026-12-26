@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emoji Me · 把真人照片变成 Apple emoji 3D 贴纸</title>
+    <meta
+      name="description"
+      content="上传一张照片，离线把你的穿搭、表情和姿势变成 Apple emoji 风格的 3D 贴纸小人，再一键导出动态 GIF。"
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>😊</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-blobs" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">😊</div>
+        <div class="brand-text">
+          <h1>Emoji Me</h1>
+          <p>把真人照片变成 Apple emoji 风格的 3D 贴纸小人，再让它动起来</p>
+        </div>
+      </div>
+      <div class="engine" id="engineBadge" title="离线演示引擎完全在浏览器里跑，不需要任何 API Key">⚡ 离线演示引擎 · 零 Key</div>
+    </header>
+
+    <main class="stage">
+      <section class="panel input" aria-label="输入">
+        <div class="step-row">
+          <span class="step-no">1</span>
+          <span class="step-title">上传照片</span>
+          <span class="step-hint">正脸、半身最好</span>
+        </div>
+
+        <label class="drop" id="drop" for="fileInput">
+          <img id="photoPreview" alt="上传的照片预览" />
+          <div class="drop-mask">
+            <span class="drop-btn">换一张照片</span>
+            <span class="drop-sub">点击或拖拽图片到这里</span>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </label>
+
+        <div class="step-row">
+          <span class="step-no">2</span>
+          <span class="step-title">提示词</span>
+          <span class="step-hint ai-only">AI 引擎使用</span>
+        </div>
+        <textarea id="prompt" class="prompt" rows="4" spellcheck="false"></textarea>
+        <div class="chips" id="promptChips">
+          <button type="button" class="chip is-on" data-keep="outfit">👗 保留穿搭</button>
+          <button type="button" class="chip is-on" data-keep="expression">😄 保留表情</button>
+          <button type="button" class="chip is-on" data-keep="pose">🧍 保留姿势</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-no">3</span>
+          <span class="step-title">动效</span>
+          <span class="step-hint">选一个让它动</span>
+        </div>
+        <div class="pills" id="animPills" role="radiogroup" aria-label="动效"></div>
+
+        <div class="engine-row">
+          <label for="engineSel" class="engine-label">引擎</label>
+          <select id="engineSel" class="engine-sel">
+            <option value="offline" selected>离线演示引擎（本地、零 Key）</option>
+            <option value="ai">AI 引擎（RoboNeo / OpenAI / Gemini + 图生视频）</option>
+          </select>
+        </div>
+
+        <button id="goBtn" class="primary" type="button"><span>✨</span> 变成 Emoji</button>
+      </section>
+
+      <section class="panel output" aria-label="结果">
+        <div class="result-head">
+          <span class="result-title" id="resultTitle">结果</span>
+          <span class="result-status" id="status">已载入示例照片 · 点「变成 Emoji」开始</span>
+        </div>
+
+        <div class="result-grid">
+          <figure class="card" data-stage="original">
+            <div class="frame"><img id="origView" alt="原图" /></div>
+            <figcaption><span>原图</span></figcaption>
+          </figure>
+          <figure class="card" data-stage="sticker">
+            <div class="frame checker"><canvas id="stickerView" width="560" height="560"></canvas></div>
+            <figcaption><span>3D 贴纸</span></figcaption>
+          </figure>
+          <figure class="card" data-stage="anim">
+            <div class="frame checker"><canvas id="animView" width="480" height="480"></canvas></div>
+            <figcaption><span>动态表情</span></figcaption>
+          </figure>
+        </div>
+
+        <div class="result-foot">
+          <div class="meta" id="meta">—</div>
+          <div class="actions">
+            <button id="dlPng" class="ghost" type="button" disabled>⬇︎ 贴纸 PNG</button>
+            <button id="dlGif" class="primary small" type="button" disabled>⬇︎ 动态 GIF</button>
+          </div>
+        </div>
+
+        <p class="footnote">
+          离线演示引擎把照片里的人物抠出来、压成 emoji 色板、加上 3D 柔光和贴纸白边，再用纯前端 GIF
+          编码器导出循环动图。想要真正的 AI 重绘（RoboNeo / 即梦 / 可灵），本地运行 <code>python3 server.py</code> 并配置 Key，
+          左上角切到 AI 引擎即可。
+        </p>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
