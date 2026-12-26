@@ -429,6 +429,9 @@ async function boot() {
   await loadSample();
   // warm up the vendored segmentation model in the background
   window.__emojiWarm = new Promise((r) => setTimeout(r, 150)).then(() => preloadSegmenter());
+  window.__emojiWarm.then((ok) => {
+    window.__emojiWarmDone = ok === true;
+  });
   try {
     state.health = await serverHealth();
     if (state.health && state.health.ai) {

@@ -5,7 +5,8 @@
  * heuristic mask in emoji-fx.js.
  */
 
-const ORT_MODULE = new URL("../vendor/onnxruntime-web/ort.wasm.min.mjs", import.meta.url).href;
+const ORT_WEBGL = new URL("../vendor/onnxruntime-web/ort.webgl.min.mjs", import.meta.url).href;
+const ORT_WASM = new URL("../vendor/onnxruntime-web/ort.wasm.min.mjs", import.meta.url).href;
 const WASM_DIR = new URL("../vendor/onnxruntime-web/", import.meta.url).href;
 const MODEL_URL = new URL("../vendor/models/u2netp.onnx", import.meta.url).href;
 
@@ -15,19 +16,38 @@ export const SEG_SIZE = 320;
 let ortRef = null;
 let sessionPromise = null;
 
+async function createWebGL() {
+  const ort = await import(ORT_WEBGL);
+  const session = await ort.InferenceSession.create(MODEL_URL, {
+    executionProviders: ["webgl"],
+    graphOptimizationLevel: "all",
+  });
+  ortRef = ort;
+  return session;
+}
+
+async function createWasm() {
+  const ort = await import(ORT_WASM);
+  ort.env.wasm.wasmPaths = WASM_DIR;
+  ort.env.wasm.numThreads = 1; // single thread: no SharedArrayBuffer / COOP-COEP needed
+  ort.env.wasm.simd = true;
+  const session = await ort.InferenceSession.create(MODEL_URL, {
+    executionProviders: ["wasm"],
+    graphOptimizationLevel: "all",
+  });
+  ortRef = ort;
+  return session;
+}
+
 async function getSession() {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      const ort = await import(ORT_MODULE);
-      ort.env.wasm.wasmPaths = WASM_DIR;
-      ort.env.wasm.numThreads = 1; // single thread: no SharedArrayBuffer / COOP-COEP needed
-      ort.env.wasm.simd = true;
-      const session = await ort.InferenceSession.create(MODEL_URL, {
-        executionProviders: ["wasm"],
-        graphOptimizationLevel: "all",
-      });
-      ortRef = ort;
-      return session;
+      // WebGL is much faster when available; fall back to the wasm backend.
+      try {
+        return await createWebGL();
+      } catch {
+        return await createWasm();
+      }
     })().catch((err) => {
       sessionPromise = null;
       throw err;
